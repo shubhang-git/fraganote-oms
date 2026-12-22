@@ -1,0 +1,493 @@
+// Generated from migrations/*.sql by scripts/introspect.mjs. Do not edit.
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model audit_logs {
+  id BigInt @id @default(autoincrement()) 
+  company_id String?  @db.Uuid
+  user_id String?  @db.Uuid
+  user_name String?  
+  action String  
+  entity String  
+  entity_id String?  
+  label String?  
+  before Json?  
+  after Json?  
+  ip String?  
+  at DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model bins {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  warehouse_id String  @db.Uuid
+  zone_id String  @db.Uuid
+  code String  
+  rack String?  
+  shelf String?  
+  capacity_units Int?  
+  pick_seq Int @default(0) 
+  is_default Boolean @default(false) 
+  active Boolean @default(true) 
+  @@unique([warehouse_id,code])
+  @@unique([id,warehouse_id])
+}
+
+model brands {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id String  @db.Uuid
+  code String  
+  name String  
+  logo_file_id String?  @db.Uuid
+  active Boolean @default(true) 
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  @@unique([company_id,code])
+}
+
+model categories {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id String  @db.Uuid
+  parent_id String?  @db.Uuid
+  name String  
+  active Boolean @default(true) 
+  @@unique([company_id,parent_id,name])
+}
+
+model channels {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id String  @db.Uuid
+  brand_id String?  @db.Uuid
+  code String  
+  name String  
+  kind String  
+  active Boolean @default(true) 
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  @@unique([company_id,code])
+}
+
+model companies {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code String  
+  legal_name String  
+  trade_name String?  
+  logo_file_id String?  @db.Uuid
+  gstin String?  
+  pan String?  
+  cin String?  
+  email String?  
+  phone String?  
+  website String?  
+  fy_start_month Int @default(4) 
+  currency String @default("INR") 
+  timezone String @default("Asia/Kolkata") 
+  prices_include_tax Boolean @default(true) 
+  default_gst_bp Int @default(1800) 
+  self_approval Boolean @default(false) 
+  active Boolean @default(true) 
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+  @@unique([code])
+}
+
+model company_addresses {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id String  @db.Uuid
+  kind String  
+  label String  
+  line1 String  
+  line2 String?  
+  city String  
+  state String  
+  pincode String  
+  gstin String?  
+  contact_name String?  
+  phone String?  
+  email String?  
+  is_default Boolean @default(false) 
+  deleted_at DateTime?  @db.Timestamptz(3)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model company_users {
+  company_id String  @db.Uuid
+  user_id String  @db.Uuid
+  department String?  
+  employee_code String?  
+  active Boolean @default(true) 
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  @@id([company_id,user_id])
+}
+
+model count_lines {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  count_id String  @db.Uuid
+  bin_id String  @db.Uuid
+  sku_id String  @db.Uuid
+  lot_id String?  @db.Uuid
+  system_qty Int  
+  counted_qty Int?  
+  counted_by String?  @db.Uuid
+  counted_at DateTime?  @db.Timestamptz(3)
+  @@unique([count_id,bin_id,sku_id,lot_id])
+}
+
+model file_blobs {
+  storage_key String @id  
+  data Bytes  
+}
+
+model files {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id String  @db.Uuid
+  storage_key String  
+  name String  
+  mime String  
+  size Int  
+  sha256 String  
+  owner_type String  
+  owner_id String?  @db.Uuid
+  created_by String?  @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  deleted_at DateTime?  @db.Timestamptz(3)
+}
+
+model kit_components {
+  kit_sku_id String  @db.Uuid
+  component_sku_id String  @db.Uuid
+  qty Int  
+  @@id([kit_sku_id,component_sku_id])
+}
+
+model login_events {
+  id BigInt @id @default(autoincrement()) 
+  user_id String?  @db.Uuid
+  email String  
+  success Boolean  
+  reason String  
+  ip String?  
+  user_agent String?  
+  at DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model lots {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id String  @db.Uuid
+  sku_id String  @db.Uuid
+  kind String  
+  lot_no String  
+  mfg_date DateTime?  @db.Date
+  exp_date DateTime?  @db.Date
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  @@unique([sku_id,lot_no])
+}
+
+model number_series {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id String  @db.Uuid
+  doc_type String  
+  prefix String  
+  include_fy Boolean @default(true) 
+  padding Int @default(5) 
+  next_no Int @default(1) 
+  current_fy String?  
+  @@unique([company_id,doc_type])
+}
+
+model password_history {
+  id BigInt @id @default(autoincrement()) 
+  user_id String  @db.Uuid
+  password_hash String  
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model products {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id String  @db.Uuid
+  name String  
+  category_id String?  @db.Uuid
+  brand_id String?  @db.Uuid
+  description String?  
+  hsn String?  
+  gst_bp Int @default(1800) 
+  status String @default("ACTIVE") 
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+model reservations {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id String  @db.Uuid
+  warehouse_id String  @db.Uuid
+  reference_no String  
+  note String?  
+  items Json  
+  status String @default("ACTIVE") 
+  reserve_txn_id String?  @db.Uuid
+  release_txn_id String?  @db.Uuid
+  created_by String?  @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  released_at DateTime?  @db.Timestamptz(3)
+}
+
+model role_assignments {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id String  @db.Uuid
+  user_id String  @db.Uuid
+  role_id String  @db.Uuid
+  all_warehouses Boolean @default(false) 
+  warehouse_ids String[] @default(dbgenerated("'{}'::uuid[]")) @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  @@unique([user_id,role_id])
+}
+
+model roles {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id String  @db.Uuid
+  name String  
+  description String?  
+  permissions String[] @default(dbgenerated("'{}'::text[]")) 
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  @@unique([company_id,name])
+}
+
+model sessions {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id String  @db.Uuid
+  token_hash String  
+  ip String?  
+  user_agent String?  
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  last_used_at DateTime @default(now()) @db.Timestamptz(3)
+  expires_at DateTime  @db.Timestamptz(3)
+  revoked_at DateTime?  @db.Timestamptz(3)
+  @@unique([token_hash])
+}
+
+model sku_settings {
+  sku_id String  @db.Uuid
+  warehouse_id String  @db.Uuid
+  default_bin_id String?  @db.Uuid
+  min_qty Int?  
+  max_qty Int?  
+  @@id([sku_id,warehouse_id])
+}
+
+model skus {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id String  @db.Uuid
+  product_id String  @db.Uuid
+  code String  
+  variant String?  
+  kind String @default("SIMPLE") 
+  stock_class String @default("GOODS") 
+  tracking String @default("NONE") 
+  has_expiry Boolean @default(false) 
+  barcode String?  
+  ean String?  
+  mrp_paise Int @default(0) 
+  price_paise Int @default(0) 
+  cost_paise Int @default(0) 
+  weight_g Int?  
+  length_mm Int?  
+  width_mm Int?  
+  height_mm Int?  
+  status String @default("ACTIVE") 
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+  @@unique([company_id,code])
+}
+
+model stock_balances {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id String  @db.Uuid
+  warehouse_id String  @db.Uuid
+  bin_id String  @db.Uuid
+  sku_id String  @db.Uuid
+  lot_id String?  @db.Uuid
+  bucket String  
+  qty Int  
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+  @@unique([warehouse_id,sku_id,bin_id,lot_id,bucket])
+}
+
+model stock_counts {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id String  @db.Uuid
+  count_no String  
+  warehouse_id String  @db.Uuid
+  kind String  
+  blind Boolean @default(true) 
+  status String @default("OPEN") 
+  note String?  
+  created_by String?  @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  submitted_by String?  @db.Uuid
+  submitted_at DateTime?  @db.Timestamptz(3)
+  decided_by String?  @db.Uuid
+  decided_at DateTime?  @db.Timestamptz(3)
+  decision_note String?  
+  txn_id String?  @db.Uuid
+  @@unique([company_id,count_no])
+}
+
+model stock_ledger {
+  id BigInt @id @default(autoincrement()) 
+  txn_id String  @db.Uuid
+  company_id String  @db.Uuid
+  warehouse_id String  @db.Uuid
+  bin_id String  @db.Uuid
+  sku_id String  @db.Uuid
+  lot_id String?  @db.Uuid
+  bucket String  
+  qty Int  
+  qty_before Int  
+  qty_after Int  
+  at DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model stock_txns {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id String  @db.Uuid
+  txn_no String @default(dbgenerated("('ST-'::text || lpad((nextval('stock_txn_no'::regclass))::text, 7, '0'::text))")) 
+  type String  
+  reason String  
+  reference_type String?  
+  reference_no String?  
+  reference_id String?  @db.Uuid
+  note String?  
+  user_id String?  @db.Uuid
+  idempotency_key String?  
+  at DateTime @default(now()) @db.Timestamptz(3)
+  @@unique([company_id,idempotency_key])
+}
+
+model system_settings {
+  key String @id  
+  value Json  
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+model tax_rates {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id String  @db.Uuid
+  name String  
+  rate_bp Int  
+  active Boolean @default(true) 
+  @@unique([company_id,rate_bp])
+}
+
+model transfer_allocations {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  transfer_id String  @db.Uuid
+  sku_id String  @db.Uuid
+  lot_id String?  @db.Uuid
+  bin_id String  @db.Uuid
+  qty Int  
+  qty_good Int?  
+  qty_damaged Int?  
+  qty_short Int?  
+}
+
+model transfer_lines {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  transfer_id String  @db.Uuid
+  sku_id String  @db.Uuid
+  qty Int  
+  @@unique([transfer_id,sku_id])
+}
+
+model transfers {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id String  @db.Uuid
+  transfer_no String  
+  from_warehouse_id String  @db.Uuid
+  to_warehouse_id String  @db.Uuid
+  status String @default("PENDING_APPROVAL") 
+  note String?  
+  vehicle_no String?  
+  lr_no String?  
+  created_by String?  @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  approved_by String?  @db.Uuid
+  approved_at DateTime?  @db.Timestamptz(3)
+  dispatched_by String?  @db.Uuid
+  dispatched_at DateTime?  @db.Timestamptz(3)
+  received_by String?  @db.Uuid
+  received_at DateTime?  @db.Timestamptz(3)
+  cancelled_reason String?  
+  @@unique([company_id,transfer_no])
+}
+
+model user_prefs {
+  user_id String  @db.Uuid
+  key String  
+  value Json  
+  @@id([user_id,key])
+}
+
+model users {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email String  
+  name String  
+  phone String?  
+  password_hash String  
+  is_super_admin Boolean @default(false) 
+  active Boolean @default(true) 
+  must_change_password Boolean @default(true) 
+  password_changed_at DateTime @default(now()) @db.Timestamptz(3)
+  mfa_enabled Boolean @default(false) 
+  mfa_secret String?  
+  mfa_last_step Int @default(0) 
+  failed_logins Int @default(0) 
+  locked_until DateTime?  @db.Timestamptz(3)
+  last_login_at DateTime?  @db.Timestamptz(3)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+model warehouse_holidays {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  warehouse_id String  @db.Uuid
+  date DateTime  @db.Date
+  name String  
+  @@unique([warehouse_id,date])
+}
+
+model warehouses {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id String  @db.Uuid
+  code String  
+  name String  
+  line1 String  
+  line2 String?  
+  city String  
+  state String  
+  pincode String  
+  gstin String?  
+  phone String?  
+  email String?  
+  manager_id String?  @db.Uuid
+  opens_at String @default("09:00") 
+  closes_at String @default("18:00") 
+  working_days Int[] @default(dbgenerated("'{1,2,3,4,5,6}'::integer[]")) 
+  capacity_units Int?  
+  active Boolean @default(true) 
+  deleted_at DateTime?  @db.Timestamptz(3)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+model zones {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  warehouse_id String  @db.Uuid
+  code String  
+  name String  
+  kind String  
+  active Boolean @default(true) 
+  @@unique([warehouse_id,code])
+}
