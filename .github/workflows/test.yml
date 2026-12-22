@@ -21,3 +21,25 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci && npm run build
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Single container, as on free hosting
+        run: |
+          docker network create t
+          docker run -d --name db --network t -e POSTGRES_PASSWORD=test postgres:17
+          docker build -t oms .
+          until docker exec db pg_isready -h 127.0.0.1 -U postgres; do sleep 1; done
+          docker run -d --name oms --network t --memory 512m -p 3000:3000 -e DATABASE_URL=postgres://postgres:test@db:5432/postgres -e APP_SECRET=$(openssl rand -hex 32) -e SETUP_TOKEN=setup-token-for-ci -e COOKIE_SECURE=false -e FILES_STORE=db oms
+          for i in $(seq 60); do curl -sf localhost:3000/api/v1/health && break; sleep 1; done
+          curl -sf localhost:3000/api/v1/setup | grep '"needed":true' || { docker logs oms; exit 1; }
+          pip install -q playwright && python -m playwright install --with-deps chromium
+          python e2e/run.py http://localhost:3000 setup-token-for-ci || { docker logs oms; exit 1; }
+          docker stats --no-stream oms && docker rm -f oms db
+      - name: Full server setup with docker compose
+        run: |
+          printf 'SITE=http://localhost\nCOOKIE_SECURE=false\nPOSTGRES_PASSWORD=test\nAPP_SECRET=%s\nSETUP_TOKEN=setup-token-for-ci\n' $(openssl rand -hex 32) > .env
+          docker compose up -d --build --wait --wait-timeout 300 || { docker compose logs; exit 1; }
+          curl -sf http://localhost/api/v1/setup | grep '"needed":true' || { docker compose logs; exit 1; }
+          sleep 5; ls -la backups; ls backups/*.dump
