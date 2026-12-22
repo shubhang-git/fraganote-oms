@@ -37,7 +37,7 @@ services:
   backup:
     image: postgres:16-alpine
     restart: unless-stopped
-    depends_on: { db: { condition: service_healthy } }
+    depends_on: { api: { condition: service_healthy } }
     environment: { PGHOST: db, PGUSER: oms, PGDATABASE: oms, PGPASSWORD: '${POSTGRES_PASSWORD}' }
     volumes: ['./backups:/backups', './scripts/backup.sh:/backup.sh:ro', 'files:/files:ro']
     entrypoint: ['sh', '-c', 'while true; do sh /backup.sh; sleep 86400; done']
