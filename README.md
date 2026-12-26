@@ -2,7 +2,11 @@
 
 Phase 1 of 6: sign-in, company, warehouses, users and roles, products, and inventory. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design and roadmap.
 
-## Try it free, without a server
+## Try it in GitHub Codespaces (no card, no server)
+
+On this repository click **Code › Codespaces › Create codespace on main**. After about 5 minutes the terminal shows the app's address and setup token. Your data stays in the codespace, which GitHub deletes after a period of inactivity, so use this for trials only.
+
+## Try it free on Render
 
 `render.yaml` runs the whole app and its database on Render's free plan.
 

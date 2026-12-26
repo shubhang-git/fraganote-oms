@@ -44,3 +44,10 @@ jobs:
           curl -sf http://localhost/api/v1/setup | grep '"needed":true' || { docker compose logs; exit 1; }
           sleep 5; ls -la backups
           docker compose exec -T db pg_restore --list < $(ls backups/*.dump | head -1) | grep 'TABLE DATA public stock_ledger'
+          docker compose down -v
+      - name: Codespaces trial
+        run: |
+          timeout 600 bash .devcontainer/start.sh > out.txt; grep -q 'is ready' out.txt
+          curl -sf http://localhost:3000/api/v1/setup | grep '"needed":true'
+          docker compose -f .devcontainer/compose.yml --env-file .devcontainer/.env stop
+          timeout 300 bash .devcontainer/start.sh | grep 'is ready'

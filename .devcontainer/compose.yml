@@ -1,0 +1,20 @@
+# Trial in GitHub Codespaces: the single container plus a database.
+name: fraganote-trial
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: oms, POSTGRES_DB: oms, POSTGRES_PASSWORD: '${POSTGRES_PASSWORD:?}' }
+    volumes: ['db:/var/lib/postgresql/data']
+    healthcheck: { test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U oms'], interval: 3s, retries: 40 }
+  app:
+    build: ..
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      DATABASE_URL: 'postgres://oms:${POSTGRES_PASSWORD}@db:5432/oms'
+      APP_SECRET: '${APP_SECRET:?}'
+      SETUP_TOKEN: '${SETUP_TOKEN:?}'
+      FILES_STORE: db
+    ports: ['3000:3000']
+volumes: { db: {} }
