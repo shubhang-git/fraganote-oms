@@ -4,12 +4,13 @@ Phase 1 of 6: sign-in, company, warehouses, users and roles, products, and inven
 
 ## Try it free, without a server
 
-`render.yaml` runs the whole app in one free Render container, with a free Neon PostgreSQL database.
+`render.yaml` runs the whole app and its database on Render's free plan.
 
-1. Put this code in a private GitHub repository.
-2. Create a Neon project in Singapore and copy its connection string with **connection pooling off**.
-3. In Render choose **New › Blueprint**, pick the repository and paste the string as `DATABASE_URL`.
-4. Open the address Render gives you. `SETUP_TOKEN` is on the service's **Environment** page.
+1. Open `https://render.com/deploy?repo=` followed by this repository's address, and sign in.
+2. Click **Apply** and wait until the service is live.
+3. Open the address Render gives you. `SETUP_TOKEN` is on the service's **Environment** page.
+
+**The free database is deleted after 30 days** (Render allows a further 14 days to upgrade). Upgrade it before then to keep your data.
 
 This is for trying it out. It sleeps when idle, there are no automatic backups to your own storage, and the sign-in history may show the host's IP address instead of the person's.
 

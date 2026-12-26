@@ -1,4 +1,5 @@
-# Free trial hosting on Render, with the database on Neon.
+# Free trial hosting on Render. The free database EXPIRES 30 days after creation unless it is upgraded:
+# change its plan before then, or put another PostgreSQL address in DATABASE_URL.
 services:
   - type: web
     name: fraganote-oms
@@ -7,9 +8,17 @@ services:
     region: singapore
     healthCheckPath: /api/v1/health
     envVars:
-      - key: DATABASE_URL # Neon's direct connection string, with connection pooling switched off
-        sync: false
+      - key: DATABASE_URL
+        fromDatabase: { name: fraganote-db, property: connectionString }
       - { key: APP_SECRET, generateValue: true }
       - { key: SETUP_TOKEN, generateValue: true }
       - { key: FILES_STORE, value: db }
       - { key: PORT, value: 3000 }
+databases:
+  - name: fraganote-db
+    plan: free
+    region: singapore
+    databaseName: oms
+    user: oms
+    postgresMajorVersion: '17'
+    ipAllowList: [] # reachable only from the app
